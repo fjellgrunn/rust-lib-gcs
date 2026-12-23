@@ -156,3 +156,45 @@ fn reject_inconsistent_storage() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+#[ignore = "run with tests/with-emulator.sh"]
+fn concurrent_changes_are_preserved_by_the_service() -> Result<()> {
+    let namespace = support::namespace();
+    let row = &items()[2];
+    let mut observer = emulator(&namespace)?;
+    let mut rival = emulator(&namespace)?;
+    for deleting in [false, true] {
+        observer.create(row)?;
+        let winner = row.with_field("revision", json!(25))?;
+        let mut triggered = false;
+        let mut store = Gcs::new(
+            &format!("demo-{namespace}"),
+            &namespace,
+            route()?,
+            |request| {
+                if request.method() != http::Method::GET {
+                    assert!(!triggered);
+                    // Interleave a real write after the snapshot check and before
+                    // the mutation reaches the service.
+                    rival.replace(row, &winner)?;
+                    triggered = true;
+                }
+                support::send(request)
+            },
+        )?;
+        let result = if deleting {
+            store.remove(row)
+        } else {
+            store.replace(row, &row.with_field("revision", json!(1))?)
+        };
+        assert!(
+            matches!(result, Err(Error::Conflict)),
+            "deleting={deleting} result={result:?}"
+        );
+        assert!(triggered);
+        assert_eq!(observer.get(row.key())?.as_ref(), Some(&winner));
+        observer.remove(&winner)?;
+    }
+    Ok(())
+}
