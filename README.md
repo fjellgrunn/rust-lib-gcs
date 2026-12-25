@@ -1,4 +1,10 @@
+[![Fjell Cloud Storage · Rust. Object names and typed keys.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/rust-lib-gcs.jpg)](https://getfjell.com/lib-gcs.html?language=rust)
+
+[Field guide](https://getfjell.com/lib-gcs.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-lib-gcs) · [Connections](https://getfjell.com/architecture.html?language=rust#part-lib-gcs) · [Playbook](https://github.com/fjellgrunn/rust-lib-gcs/blob/d39af15244cb974a2b3971950f3c42b1cebabd7b/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell lib-gcs for Rust
+
+> Map a full key to an object name. Check that a second create preserves the first object and that each parent has its own path.
 
 **Source preview · Rust 1.89+ · Apache-2.0**
 
