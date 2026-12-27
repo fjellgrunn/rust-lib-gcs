@@ -1,14 +1,26 @@
-[![Fjell Cloud Storage · Rust. Object names and typed keys.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/rust-lib-gcs.jpg)](https://getfjell.com/lib-gcs.html?language=rust)
+# fjell-lib-gcs · Rust
 
-[Field guide](https://getfjell.com/lib-gcs.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-lib-gcs) · [Connections](https://getfjell.com/architecture.html?language=rust#part-lib-gcs) · [Playbook](https://github.com/fjellgrunn/rust-lib-gcs/blob/d39af15244cb974a2b3971950f3c42b1cebabd7b/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+Read and write Items through the Cloud Storage REST API. A generation condition prevents replacing a newer object after a read.
 
-# Fjell lib-gcs for Rust
+[Source preview 0.1.0-alpha.1](https://github.com/fjellgrunn/rust-lib-gcs/tree/d39af15244cb974a2b3971950f3c42b1cebabd7b) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-> Map a full key to an object name. Check that a second create preserves the first object and that each parent has its own path.
+## Replace an object conditionally
 
-**Source preview · Rust 1.89+ · Apache-2.0**
+Read the object and its generation. Retain that generation as a precondition for the replacement. If a second writer has already changed the object, read the new generation before attempting another write.
 
-Fjell Items in Google Cloud Storage with generation-guarded writes.
+**Public API** · `Gcs`
+
+## Install in an application
+
+Use Rust 1.89 or later with Git. Add this line under `[dependencies]` in `Cargo.toml`.
+
+```toml
+fjell-lib-gcs = { git = "https://github.com/fjellgrunn/rust-lib-gcs", rev = "d39af15244cb974a2b3971950f3c42b1cebabd7b" }
+```
+
+[API reference](https://getfjell.com/lib-gcs.html?language=rust) · [Diagram](https://getfjell.com/diagrams.html?language=rust#flow-lib-gcs) · [Dependencies](https://getfjell.com/architecture.html?language=rust#part-lib-gcs)
+
+## Implementation details
 
 An object name combines a dedicated prefix, a validated root-first route and
 a .json suffix. Create requires generation zero. Replacement and deletion compare
@@ -35,12 +47,11 @@ Do not copy a token into logs. An interrupted write requires reconciliation.
 ## Component boundary
 
 - Cargo crate `fjell-lib-gcs` exposes `fjell_lib_gcs`. See the [implementation](src/lib.rs) and [contract tests](tests).
-- Related Fjell dependencies in this language — [types](https://github.com/fjellgrunn/rust-types) · [core](https://github.com/fjellgrunn/rust-core) · [validation](https://github.com/fjellgrunn/rust-validation) · [http-api](https://github.com/fjellgrunn/rust-http-api)
+- Related libraries · [types](https://github.com/fjellgrunn/rust-types) · [core](https://github.com/fjellgrunn/rust-core) · [validation](https://github.com/fjellgrunn/rust-validation) · [http-api](https://github.com/fjellgrunn/rust-http-api)
 - The [component guide](https://getfjell.com/lib-gcs.html) compares roles across languages. The [Rust integration repository](https://github.com/fjellgrunn/rust) assembles the components.
 - Use the checkout with Git available. Source dependencies, when present, use reviewed Git revisions. This preview has no package-registry release.
 
 [Agent instructions](AGENTS.md) · [Playbooks](docs/playbooks.md) · [Implementation status](https://getfjell.com/languages.html#row-lib-gcs)
-
 
 ## Test with an isolated emulator
 
